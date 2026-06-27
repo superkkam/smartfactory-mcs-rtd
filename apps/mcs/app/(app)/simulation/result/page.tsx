@@ -62,6 +62,14 @@ function SimulationResultContent() {
 
   const { comparison, distributions, results } = data;
 
+  // 저널 모드(다중 시드)는 통계만 집계하므로 경로·분포·가동률 데이터가 비거나 부정확하다.
+  // 단일 시드 결과에서만 의미가 있어 조건부로 숨긴다.
+  const seedCount = results[0]?.seedCount ?? 1;
+  const isMultiSeed = seedCount > 1;
+  const hasTraces = results.some((r) => (r.agentTraces?.length ?? 0) > 0);
+  const hasUtil = (distributions?.equipmentUtilization?.length ?? 0) > 0;
+  const showTransferDist = !isMultiSeed && (distributions?.transferTime?.length ?? 0) > 0;
+
   return (
     <div className="space-y-6">
       {header}
@@ -92,8 +100,8 @@ function SimulationResultContent() {
         </div>
       )}
 
-      {/* 알고리즘별 경로 재생 */}
-      {runMeta?.layoutId && (
+      {/* 알고리즘별 경로 재생 — 경로 데이터(agentTraces)가 있을 때만 (저널 모드는 미저장) */}
+      {runMeta?.layoutId && hasTraces && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold text-gray-800">알고리즘별 경로 재생</CardTitle>
@@ -127,26 +135,30 @@ function SimulationResultContent() {
         </Card>
       )}
 
-      {/* 차트 2개 그리드 */}
-      {distributions && (
+      {/* 차트 2개 그리드 — 데이터가 있는 차트만 표시 (저널 모드는 집계라 비거나 부정확) */}
+      {distributions && (showTransferDist || hasUtil) && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold text-gray-800">반송 시간 분포</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <TransferTimeChart data={distributions.transferTime} />
-            </CardContent>
-          </Card>
+          {showTransferDist && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold text-gray-800">반송 시간 분포</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TransferTimeChart data={distributions.transferTime} />
+              </CardContent>
+            </Card>
+          )}
 
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold text-gray-800">장비별 가동률</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <UtilizationChart data={distributions.equipmentUtilization} />
-            </CardContent>
-          </Card>
+          {hasUtil && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold text-gray-800">장비별 가동률</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <UtilizationChart data={distributions.equipmentUtilization} />
+              </CardContent>
+            </Card>
+          )}
         </div>
       )}
     </div>

@@ -19,7 +19,7 @@ DEFAULT_SEEDS = list(range(1, 26))  # 1~25 (25시드)
 
 # 보고할 메트릭 키 (raw_* / equipment_busy 제외)
 REPORT_METRICS = [
-    "makespan", "sum_of_costs", "avg_transfer_time", "avg_wait_time",
+    "makespan", "sum_of_costs", "flowtime", "avg_transfer_time", "avg_wait_time",
     "amr_utilization", "throughput", "deadlock_count", "deadlock_rate",
     "path_optimality", "conflict_count", "collision_count",
     "equipment_utilization", "route_efficiency_score",

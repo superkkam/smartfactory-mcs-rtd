@@ -155,13 +155,50 @@ class CbsTsStrategy(RouteStrategy):
             return False
 
 
+class HCactusStrategy(RouteStrategy):
+    """
+    H-CACTUS: 하이브리드 (MILP 작업배분 + CACTUS QMIX 분산정책 + CBS Conflict Repair).
+
+    다중 에이전트 협력은 engine.hcactus.solve_hcactus() 를 통해 호출(batch 평가용).
+    단일 호출(predict)은 CACTUS 분산 추론으로 폴백 — online/inference에서는
+    CBS-TS와 마찬가지로 단일 에이전트로 degrade된다(패러다임 한계, batch에서만 협력).
+    """
+
+    def predict(
+        self,
+        graph: nx.DiGraph,
+        source_id: str,
+        dest_id: str,
+        unit_labels: dict[str, str],
+        dynamic_weights: Optional[dict[str, float]] = None,
+    ) -> tuple[list[str], float, float]:
+        from engine.cactus.qmix_agent import qmix_agent
+        return qmix_agent.predict_single(
+            graph=graph,
+            source_id=source_id,
+            dest_id=dest_id,
+            unit_labels=unit_labels,
+            dynamic_weights=dynamic_weights,
+        )
+
+    @property
+    def is_available(self) -> bool:
+        try:
+            import pulp  # noqa: F401
+        except ImportError:
+            return False
+        from engine.cactus.qmix_agent import qmix_agent
+        return qmix_agent.is_loaded
+
+
 # ── Strategy Registry ──────────────────────────────────────────────
 
 STRATEGY_REGISTRY: dict[str, RouteStrategy] = {
-    "astar":   AstarStrategy(),
-    "ai_ppo":  PpoStrategy(),
-    "cactus":  CactusStrategy(),
-    "cbs_ts":  CbsTsStrategy(),
+    "astar":    AstarStrategy(),
+    "ai_ppo":   PpoStrategy(),
+    "cactus":   CactusStrategy(),
+    "cbs_ts":   CbsTsStrategy(),
+    "h_cactus": HCactusStrategy(),
 }
 
 VALID_ALGORITHMS = frozenset(STRATEGY_REGISTRY.keys())

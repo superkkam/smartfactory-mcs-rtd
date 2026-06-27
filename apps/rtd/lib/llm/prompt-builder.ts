@@ -2,12 +2,19 @@ import { MCS_TABLES, MES_EVENT_PARAMS } from '@/lib/rule-engine/mcs-schema-catal
 import { FEW_SHOT_EXAMPLES, formatFewShotForPrompt } from './few-shot-examples';
 import type { RuleDef } from '@workspace/types/rtd';
 
-/** 정적 시스템 프롬프트 (Anthropic 캐시 활용을 위해 고정) */
-export const SYSTEM_PROMPT = `당신은 반도체 공정 스마트팩토리의 RTD(Real-Time Dispatching) 룰 설계 전문가입니다.
+/**
+ * 시스템 프롬프트 빌더.
+ * @param includeFewShot  false면 few-shot 예시 블록을 제외(zero-shot ablation용).
+ * @param toolMode  false면 도구 미사용(free-form JSON 출력 강제) 지시를 추가(no-tool-use ablation용).
+ */
+export function buildSystemPrompt(includeFewShot = true, toolMode = true): string {
+  const base = `당신은 반도체 공정 스마트팩토리의 RTD(Real-Time Dispatching) 룰 설계 전문가입니다.
 
 ## 역할
 현장 엔지니어의 자연어 디스패칭 조건을 체계적인 룰 시퀀스 배열로 변환합니다.
-generate_rule_relations 도구만 사용하여 결과를 반환하세요.
+${toolMode
+  ? 'generate_rule_relations 도구만 사용하여 결과를 반환하세요.'
+  : '결과는 반드시 {"sequences": [...]} 형식의 유효한 JSON 객체 하나만 출력하세요. 설명·코드펜스 없이 JSON만 출력합니다.'}
 
 ## RTD 시스템 개요
 MES(제조 실행 시스템)가 이벤트를 발행하면 RTD가 룰 시퀀스를 순서대로 실행하여
@@ -30,15 +37,25 @@ ${Object.entries(MCS_TABLES)
 - **Sort**: 결과를 정렬 (최종 순위 결정)
 - **Method**: 특수 선택 로직 (상위 N개, 랜덤 등)
 
-## 시퀀스 설계 규칙
+${toolMode ? '' : `## 출력 JSON 스키마
+각 시퀀스 항목: {"sequence": 정수(1부터), "ruleId": "목록의 ruleId", "isMandatory": "Y|N|O", "filterSequence": 정수|null, "jumpNextSequence": 정수|null}
+
+`}## 시퀀스 설계 규칙
 1. sequence는 1부터 시작하는 연속 정수
 2. filterSequence는 반드시 자신보다 **작은** sequence 번호 (또는 null)
 3. jumpNextSequence는 반드시 자신보다 **큰** sequence 번호 (또는 null)
 4. **반드시** 제공된 [사용 가능한 룰] 목록의 ruleId만 사용 — 임의 생성 금지
-5. 예시의 ruleId는 형식 설명용 자리표시자이며, 실제 출력에서는 제공된 목록에서 선택
+5. 예시의 ruleId는 형식 설명용 자리표시자이며, 실제 출력에서는 제공된 목록에서 선택`;
+
+  if (!includeFewShot) return base;
+  return `${base}
 
 ## Few-shot 예시
 ${formatFewShotForPrompt(FEW_SHOT_EXAMPLES)}`;
+}
+
+/** 정적 시스템 프롬프트 (Anthropic 캐시 활용을 위해 고정 — route.ts 프로덕션 경로) */
+export const SYSTEM_PROMPT = buildSystemPrompt(true, true);
 
 interface RuleGroupContext {
   ruleGroupName: string;

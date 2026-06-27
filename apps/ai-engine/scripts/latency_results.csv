@@ -1,0 +1,13 @@
+scenario,label,lambda_per_s,mode,poll_period_ms,mean_latency_ms,mean_latency_sd,p95_latency_ms,max_latency_ms
+S1_Low,Low (8 AGV / 100 tasks),0.302,event,,25.04,0.07,25.0,28.66
+S1_Low,Low (8 AGV / 100 tasks),0.302,polling,100,74.78,2.8,119.22,124.17
+S1_Low,Low (8 AGV / 100 tasks),0.302,polling,500,280.0,14.44,495.87,520.85
+S1_Low,Low (8 AGV / 100 tasks),0.302,polling,1000,528.42,25.71,967.99,1015.7
+S2_Medium,Medium (16 AGV / 200 tasks),0.604,event,,25.11,0.06,25.0,38.2
+S2_Medium,Medium (16 AGV / 200 tasks),0.604,polling,100,75.67,2.25,119.7,126.53
+S2_Medium,Medium (16 AGV / 200 tasks),0.604,polling,500,279.94,9.41,499.06,523.37
+S2_Medium,Medium (16 AGV / 200 tasks),0.604,polling,1000,529.53,18.43,969.23,1020.46
+S3_High,High (32 AGV / 350 tasks),1.208,event,,25.23,0.07,25.0,42.78
+S3_High,High (32 AGV / 350 tasks),1.208,polling,100,75.96,1.6,119.88,128.86
+S3_High,High (32 AGV / 350 tasks),1.208,polling,500,279.42,6.76,499.46,525.64
+S3_High,High (32 AGV / 350 tasks),1.208,polling,1000,535.43,14.11,976.74,1023.87

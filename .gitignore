@@ -59,3 +59,8 @@ apps/ai-engine/trained_models/*
 apps/mcs/tests/e2e/.auth/
 apps/mcs/playwright-report/
 apps/mcs/test-results/
+
+# 제출/배포용 압축 산출물 (커밋 금지: 대용량)
+*.zip
+apps.zip
+capstone-source.zip

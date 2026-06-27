@@ -54,7 +54,7 @@ export function LlmPromptPanel({ ruleGroupId, onGenerated }: LlmPromptPanelProps
           <Sparkles className="h-4 w-4 text-indigo-500" />
           <span className="text-sm font-semibold text-indigo-700">AI 룰 플로우 자동 생성</span>
           <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-medium text-white">
-            Claude 3.5 Sonnet
+            Claude Sonnet 4.5
           </span>
         </div>
         {open

@@ -130,6 +130,51 @@ export const FEW_SHOT_EXAMPLES: FewShotExample[] = [
   },
 ];
 
+/**
+ * RAG 베이스라인용 확장 예시 풀 (기존 3 + 신규 5 = 8개).
+ * RAG 모드는 입력 유사도로 이 풀에서 top-k를 동적 검색해 주입한다(정적 주입과 비교용).
+ */
+export const RAG_EXAMPLE_POOL: FewShotExample[] = [
+  ...FEW_SHOT_EXAMPLES,
+  {
+    input: '설비 상태(state)가 Online인 설비만 후보로 포함하세요.',
+    output: { sequences: [
+      { sequence: 1, ruleId: '<DATA 타입 룰의 ruleId>', isMandatory: 'Y', filterSequence: null, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: 'mcs_equipment 전체 목록을 조회합니다.' },
+      { sequence: 2, ruleId: '<FILTER 타입 룰의 ruleId>', isMandatory: 'Y', filterSequence: 1, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: "state='Online' 설비만 필터합니다." },
+    ] },
+  },
+  {
+    input: '대기 중인 Lot을 납기 기한(due_time) 오름차순으로 정렬하세요.',
+    output: { sequences: [
+      { sequence: 1, ruleId: '<DATA 타입 룰의 ruleId>', isMandatory: 'Y', filterSequence: null, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: 'mcs_carrier 전체 Lot 목록을 조회합니다.' },
+      { sequence: 2, ruleId: '<SORT 타입 룰의 ruleId>', isMandatory: 'N', filterSequence: 1, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: 'due_time 오름차순 정렬로 납기 임박 Lot을 상위에 배치합니다.' },
+    ] },
+  },
+  {
+    input: '우선순위(priority)가 높은 Lot만 필터하고 우선순위 오름차순으로 정렬하세요.',
+    output: { sequences: [
+      { sequence: 1, ruleId: '<DATA 타입 룰의 ruleId>', isMandatory: 'Y', filterSequence: null, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: 'mcs_carrier 전체 Lot 목록을 조회합니다.' },
+      { sequence: 2, ruleId: '<FILTER 타입 룰의 ruleId>', isMandatory: 'Y', filterSequence: 1, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: 'priority가 높은 Lot만 필터합니다.' },
+      { sequence: 3, ruleId: '<SORT 타입 룰의 ruleId>', isMandatory: 'N', filterSequence: 2, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: 'priority 오름차순 정렬합니다.' },
+    ] },
+  },
+  {
+    input: '여유 용량(capacity - current_load)이 큰 설비 순으로 정렬하세요.',
+    output: { sequences: [
+      { sequence: 1, ruleId: '<DATA 타입 룰의 ruleId>', isMandatory: 'Y', filterSequence: null, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: 'mcs_equipment 전체 목록을 조회합니다.' },
+      { sequence: 2, ruleId: '<SORT 타입 룰의 ruleId>', isMandatory: 'N', filterSequence: 1, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: '여유 용량 내림차순 정렬합니다.' },
+    ] },
+  },
+  {
+    input: '부하가 낮은 설비를 우선 선택하되, 후보가 없으면 전체 설비로 범위를 확장하세요.',
+    output: { sequences: [
+      { sequence: 1, ruleId: '<DATA 타입 룰의 ruleId>', isMandatory: 'Y', filterSequence: null, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: 'mcs_equipment 전체 목록을 조회합니다.' },
+      { sequence: 2, ruleId: '<FILTER 타입 룰의 ruleId>', isMandatory: 'N', filterSequence: 1, jumpNextSequence: 3, jumpNextSequenceCondition: 'COUNT>0', reasoning: '부하 낮은 설비 필터. 결과 있으면 시퀀스 3으로 점프.' },
+      { sequence: 3, ruleId: '<DATA 타입 룰의 ruleId>', isMandatory: 'Y', filterSequence: null, jumpNextSequence: null, jumpNextSequenceCondition: null, reasoning: '후보 없을 때 전체 설비로 확장합니다.' },
+    ] },
+  },
+];
+
 /** 시스템 프롬프트에 삽입할 문자열 형태로 변환 */
 export function formatFewShotForPrompt(examples: FewShotExample[]): string {
   return examples

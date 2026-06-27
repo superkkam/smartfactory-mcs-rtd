@@ -105,6 +105,9 @@ class MetricsCollector:
         t0       = min(r.request_time for r in self.records)
         makespan = max(r.end_time     for r in self.records) - t0
         sum_of_costs     = sum(transfer_times)
+        # flowtime(M5): 에이전트별 완료 시간(도착 시각) 합 = Σ(end_time - t0).
+        # sum_of_costs(이동 비용 합)와 달리 시작 이후 대기까지 포함하는 MAPF 표준 지표.
+        flowtime         = sum(r.end_time - t0 for r in self.records)
         avg_transfer_time = statistics.mean(transfer_times)
         avg_wait_time     = statistics.mean(wait_times)
         throughput        = len(self.records) / max(simulation_duration, 1.0)
@@ -153,6 +156,7 @@ class MetricsCollector:
         return {
             "makespan":               round(makespan, 3),
             "sum_of_costs":           round(sum_of_costs, 3),
+            "flowtime":               round(flowtime, 3),
             "avg_transfer_time":      round(avg_transfer_time, 3),
             "avg_wait_time":          round(avg_wait_time, 3),
             "amr_utilization":        round(amr_utilization, 2),
@@ -174,7 +178,7 @@ class MetricsCollector:
 
     def _empty_summary(self) -> dict:
         return {
-            "makespan": 0.0, "sum_of_costs": 0.0,
+            "makespan": 0.0, "sum_of_costs": 0.0, "flowtime": 0.0,
             "avg_transfer_time": 0.0, "avg_wait_time": 0.0,
             "amr_utilization": 0.0, "throughput": 0.0,
             "deadlock_count": 0, "deadlock_rate": 0.0,
@@ -384,6 +388,63 @@ class _AlgorithmSim:
 
             except Exception as exc:
                 logger.warning(f"[CBS-TS] CBS 계산 실패: {exc} → PP 폴백")
+                paths = self._prioritized_planning(agent_tasks)
+                return paths, {}
+
+        elif self.algorithm == "h_cactus":
+            # H-CACTUS: MILP 작업배분 + CACTUS QMIX 협력 + CBS repair (batch 전용).
+            # cbs_ts와 동일하게 carrier_count 크기 배치로 처리.
+            try:
+                from engine.hcactus import solve_hcactus
+                from engine.cbs_ts.milp_task_order import Task
+
+                chunk = self.carrier_count
+                all_paths: Dict[str, List[str]] = {}
+
+                for batch_start in range(0, len(tasks), chunk):
+                    batch = tasks[batch_start:batch_start + chunk]
+                    h_tasks = [
+                        Task(
+                            task_id=f"t{batch_start + i}",
+                            source_unit_id=s,
+                            dest_unit_id=d,
+                        )
+                        for i, (s, d) in enumerate(batch)
+                    ]
+                    available = {
+                        f"amr{batch_start + i}": "TYPE_A" for i in range(len(batch))
+                    }
+                    forest, _asgn = solve_hcactus(
+                        graph=self.graph,
+                        tasks=h_tasks,
+                        available_amrs=available,
+                        cbs_time_limit=8.0,  # 배치당 repair 시간 제한
+                    )
+                    for agent_key, path in forest.merge_solutions().items():
+                        # agent_key = "amr{X}_taskt{N}" → task index N 복원
+                        task_part = agent_key.split("_task")[-1]  # "t{N}"
+                        try:
+                            idx = int(task_part[1:])
+                        except (ValueError, IndexError):
+                            continue
+                        all_paths[f"agent_{idx}"] = path
+
+                # 경로 누락 시 A* 보완
+                result: Dict[str, List[str]] = {}
+                for i, (s, d) in enumerate(tasks):
+                    path = all_paths.get(f"agent_{i}")
+                    if not path or len(path) < 2:
+                        try:
+                            path, _ = run_astar(self.graph, s, d)
+                        except Exception:
+                            path = [s, d]
+                    result[f"agent_{i}"] = path
+
+                logger.info(f"[H-CACTUS] {len(tasks)}개 태스크, batch={chunk} 완료")
+                return result, {}
+
+            except Exception as exc:
+                logger.warning(f"[H-CACTUS] 계산 실패: {exc} → PP 폴백")
                 paths = self._prioritized_planning(agent_tasks)
                 return paths, {}
 

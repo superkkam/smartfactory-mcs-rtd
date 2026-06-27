@@ -174,4 +174,34 @@ export const FIXTURES: FixtureInput[] = [
     prompt: 'Lot 상태가 WAIT이고 납기가 2시간 이내인 긴급 Lot이 있으면 먼저 디스패칭하고, 없으면 전체 WAIT Lot을 납기 기한 순으로 처리하세요.',
     groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS,
   },
+  // ═══ N 확장 (id 26~50, 통계 신뢰구간 강화) ═══════════════════════
+  // ─── 단순 (26~30) ───
+  { id: 26, category: 'simple', prompt: '설비 유형(equipment_type)이 Inspection인 설비만 후보로 포함하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 27, category: 'simple', prompt: '현재 부하(current_load)가 0인 완전 유휴 설비만 선택하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 28, category: 'simple', prompt: '캐리어 우선순위(priority) 오름차순으로 정렬하여 반환하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 29, category: 'simple', prompt: '납기(due_time)가 임박한 Lot만 후보로 포함하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 30, category: 'simple', prompt: '설비 상태(state)가 Online인 설비만 후보로 포함하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  // ─── 복합 (31~38) ───
+  { id: 31, category: 'complex', prompt: '가용(availability=true)하고 레시피가 일치하는 설비를 여유 용량 내림차순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 32, category: 'complex', prompt: 'Lot 상태가 WAIT이고 납기가 임박한 Lot을 우선순위 오름차순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 33, category: 'complex', prompt: '설비 상태가 Online이고 현재 부하가 capacity의 50% 이하인 설비만 포함하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 34, category: 'complex', prompt: '최근 heartbeat을 수신한 가용 설비를 부하 낮은 순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 35, category: 'complex', prompt: '우선순위(priority)가 1인 Lot을 납기 기한 오름차순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 36, category: 'complex', prompt: '설비 유형이 Process이고 가용한 설비를 여유 용량 내림차순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 37, category: 'complex', prompt: '납기가 임박한 Lot을 우선순위 오름차순으로 정렬하여 반환하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 38, category: 'complex', prompt: '가용하고 부하가 임계값 이하인 설비를 부하 낮은 순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  // ─── 정렬 (39~43) ───
+  { id: 39, category: 'sort', prompt: '가용 가능한 설비를 현재 부하 오름차순으로 정렬하여 반환하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 40, category: 'sort', prompt: '설비 상태가 Online인 설비를 여유 용량 내림차순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 41, category: 'sort', prompt: 'WAIT 상태 Lot을 납기 기한 오름차순으로 정렬하여 반환하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 42, category: 'sort', prompt: 'Lot을 우선순위 오름차순으로, 같은 우선순위면 납기 기한 빠른 순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 43, category: 'sort', prompt: '레시피가 일치하는 설비를 부하 낮은 순으로 정렬하여 반환하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  // ─── Fallback (44~50) ───
+  { id: 44, category: 'fallback', prompt: '가용 설비를 우선 선택하고, 없으면 Standby 상태 설비까지 포함하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 45, category: 'fallback', prompt: '우선순위 1인 Lot이 있으면 먼저 처리하고, 없으면 우선순위 2인 Lot을 처리하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 46, category: 'fallback', prompt: 'Online 상태 설비를 우선 선택하고, 없으면 전체 설비로 범위를 확장하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 47, category: 'fallback', prompt: '부하가 0인 유휴 설비를 먼저 배정하고, 없으면 부하 낮은 순으로 정렬하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 48, category: 'fallback', prompt: '납기가 임박한 긴급 Lot이 있으면 먼저 디스패칭하고, 없으면 전체 Lot을 납기 기한 순으로 처리하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 49, category: 'fallback', prompt: '레시피가 일치하는 설비가 있으면 먼저 선택하고, 없으면 전체 가용 설비를 포함하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
+  { id: 50, category: 'fallback', prompt: '최근 heartbeat을 수신한 설비를 먼저 선택하고, 없으면 전체 설비로 확장하세요.', groupContext: GROUP_CONTEXT, ruleDefs: MOCK_RULE_DEFS },
 ];

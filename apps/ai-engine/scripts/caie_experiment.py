@@ -125,7 +125,10 @@ PRIMARY_METRICS = [
     "avg_transfer_time",
     "amr_utilization",
     "throughput",
+    "conflict_count",
+    "collision_count",
     "deadlock_count",
+    "load_balance_std",
     "path_optimality",
 ]
 
@@ -134,7 +137,10 @@ METRIC_LABELS = {
     "avg_transfer_time":  "Avg. Transfer Time (s)",
     "amr_utilization":    "AMR Utilization (%)",
     "throughput":         "Throughput (tasks/s)",
+    "conflict_count":     "Conflict Count",
+    "collision_count":    "Collision Count",
     "deadlock_count":     "Deadlock Count",
+    "load_balance_std":   "Load Balance (CV)",
     "path_optimality":    "Path Optimality (%)",
 }
 
