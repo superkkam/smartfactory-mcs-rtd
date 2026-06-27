@@ -1,0 +1,205 @@
+%% 한국어 CV - 김경호
+%% Overleaf에서 컴파일러를 XeLaTeX으로 설정하세요 (Menu > Compiler > XeLaTeX)
+
+\documentclass[a4paper,10pt]{article}
+
+% ── 패키지 ──────────────────────────────────────────────────────────────
+\usepackage{geometry}
+\geometry{top=2cm, bottom=2cm, left=2.2cm, right=2.2cm}
+
+\usepackage{fontspec}           % XeLaTeX 한글 폰트
+\setmainfont{Noto Serif CJK KR}[
+  BoldFont = Noto Serif CJK KR Bold
+]
+\setsansfont{Noto Sans CJK KR}[
+  BoldFont = Noto Sans CJK KR Bold
+]
+
+\usepackage{xcolor}
+\definecolor{accent}{RGB}{30, 80, 160}   % 포인트 색상 (진한 파랑)
+\definecolor{gray}{RGB}{100, 100, 100}
+
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=accent, linkcolor=accent}
+
+\usepackage{parskip}
+\setlength{\parskip}{0pt}
+
+% ── 섹션 스타일 ──────────────────────────────────────────────────────────
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{accent}}
+  {}{0em}{}
+  [\vspace{-4pt}\textcolor{accent}{\rule{\linewidth}{1.2pt}}\vspace{2pt}]
+
+\titlespacing{\section}{0pt}{10pt}{6pt}
+
+% ── 헬퍼 커맨드 ──────────────────────────────────────────────────────────
+\newcommand{\cvitem}[4]{%
+  % #1 기간, #2 직책/학위, #3 기관, #4 설명
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textcolor{gray}{\small #1} &
+    \textbf{#2} \hfill \textcolor{gray}{\small #3}
+  \end{tabularx}
+  \vspace{2pt}
+  #4
+  \vspace{6pt}
+}
+
+% ── 문서 시작 ────────────────────────────────────────────────────────────
+\begin{document}
+\pagestyle{empty}
+
+% ══════════════════════════════════════════════════════════
+%  헤더
+% ══════════════════════════════════════════════════════════
+\begin{center}
+  {\LARGE\bfseries\sffamily 김 경 호}\\[4pt]
+  {\color{gray}\small
+    스마트팩토리 물류자동화(RTD/MCS) 소프트웨어 엔지니어 \quad|\quad
+  }\\[4pt]
+  {\small
+    \textcolor{accent}{이메일:} kyungho.kim@ls-thiratuech.com \quad
+    \textcolor{accent}{소속:} LS 티라유텍
+  }
+\end{center}
+
+\vspace{4pt}
+
+% ══════════════════════════════════════════════════════════
+%  학력
+% ══════════════════════════════════════════════════════════
+\section{학력}
+
+\cvitem{2024 -- 현재}
+  {공학석사 과정 (재학)}
+  {성균관대학교}
+  {스마트팩토리융합학과 \quad 지도교수: 정종필 교수}
+
+\cvitem{2009 -- 2016}
+  {공학사}
+  {인천대학교}
+  {컴퓨터공학과}
+
+% ══════════════════════════════════════════════════════════
+%  경력
+% ══════════════════════════════════════════════════════════
+\section{경력}
+
+\cvitem{2021 -- 현재}
+  {책임 (MOS 사업팀)}
+  {LS 티라유텍}
+  {
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=2pt]
+      \item 반도체·이차전지 스마트팩토리 MCS(Material Control System) 및 RTD(Real-Time Dispatcher) 개발
+      \item AMHS(Automated Material Handling System) 설계 및 구축, SECS/GEM 프로토콜 연동
+      \item Java/Spring Boot 기반 엔터프라이즈 서버 개발 및 유지보수
+      \item 산업용 메시징 미들웨어 연동: Kafka, Solace, TIBCO Rendezvous, RabbitMQ
+      \item 삼성전자, LG 이노텍, 한화큐셀 등 주요 고객사 프로젝트 수행
+    \end{itemize}
+  }
+% ══════════════════════════════════════════════════════════
+%  주요 프로젝트
+% ══════════════════════════════════════════════════════════
+\section{주요 프로젝트}
+
+\cvitem{2026 -- 현재}
+  {에이프로 -- 현대차 활성화 공정 ECS(MCS) 구축}
+  {에이프로}
+  {
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=2pt]
+      \item 현대차 활성화 공정 ECS(MCS) 설계 및 개발(PM)
+    \end{itemize}
+  }
+  
+\cvitem{2024 -- 현재}
+  {Samsung Electronics -- 삼성전자 SGAS 이송 AMR 공급 및 시스템 구축}
+  {삼성전자}
+  {
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=2pt]
+      \item 삼성전자 SGAS 이송 AMR 공급 및 시스템 구축(MCS 구축, PM)
+    \end{itemize}
+  }
+
+\cvitem{2024 -- 현재}
+  {LG 이노텍, LG 디스플레이 -- MCS 라이선스 유지보수}
+  {LG 이노텍}
+  {
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=2pt]
+      \item 구축된 MCS 라이선스 유지보수
+    \end{itemize}
+  }
+
+\cvitem{2023}
+  {한화큐셀 -- 한화큐셀 진천사업장 RTD/MCS 구축}
+  {한화큐셀}
+  {
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=2pt]
+      \item 한화큐셀 진천사업장 RTD 개발 및 MCS 지원
+    \end{itemize}
+  }
+
+% ══════════════════════════════════════════════════════════
+%  연구 프로젝트
+% ══════════════════════════════════════════════════════════
+\section{연구 프로젝트}
+
+\cvitem{2025 -- 2026}
+  {LLM 기반 노코드 디스패칭 룰 빌더와 AI 경로 최적화를 적용한 MCS-RTD 통합 제어 플랫폼}
+  {석사 학위연구 / 캡스톤 설계}
+  {
+    \textbf{연구 개요}\\
+    현장에서 분리 운영되던 MCS(Material Control System)와 RTD(Real-Time Dispatcher)를 단일 통합 제어 플랫폼으로 설계·구현하였다.
+    현장 엔지니어가 자연어 입력 또는 드래그앤드롭으로 디스패칭 룰을 작성·검증·즉시 배포할 수 있는 LLM 기반 노코드 룰 빌더와, 4종 AI 경로 최적화 알고리즘을 공정하게 비교하는 오픈 평가 프레임워크를 핵심으로 한다.
+
+    \vspace{4pt}
+    \textbf{주요 개발 내용}
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=2pt]
+      \item 통합 아키텍처: MCS·RTD·Python AI 엔진을 Turborepo 모노레포 + 단일 JSON 메시지 프로토콜로 실시간 연동
+      \item RTD 노코드 룰 빌더: React Flow 기반 조건·정렬·Fallback 블록 비주얼 모델러에 LLM 자연어→룰 변환과 dry-run 검증 파이프라인을 통합
+      \item MCS 반송 제어 엔진: Macro–Micro 명령 분해·실행 체계 및 레이아웃 모델러 구현
+      \item AI 경로 최적화: A*/PPO/CBS-TS/CACTUS 4종 알고리즘을 Strategy Registry로 구현해 공정 비교
+      \item 평가 환경: 88노드·272엣지 실 공장 레이아웃 기반 SimPy 이산 이벤트 시뮬레이터, 도메인 7종·MAPF 표준 5종 지표
+    \end{itemize}
+
+    \vspace{4pt}
+    \textbf{연구 성과}
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=2pt]
+      \item \textbf{SCIE 논문 투고 완료}: ``Design and Implementation of MCS-RTD Integrated Control Platform with LLM-Based No-Code Dispatching Rule Builder and AI-Driven Route Optimization,'' \textit{Computers \& Industrial Engineering} (Elsevier, SCIE Q1, IF~6.5) — 2026년 투고 완료
+      \item \textbf{소프트웨어 등록 완료}: 「LLM 기반 노코드 디스패칭 룰 빌더 및 AI 경로 최적화 MCS-RTD 통합 플랫폼」 한국저작권위원회 프로그램 등록 1건 (등록번호 2026-034322)
+      \item \textbf{특허 출원 완료}: 발명 명칭 「LLM 기반 도메인 불변성 검증을 이용한 제조 디스패칭 룰 자동 생성 방법 및 시스템」 1건 (관리번호 R-2026-0569-KR-1)
+      \item 88노드 실 공장 그래프에서 30 seed $\times$ 3 밀도 시나리오 경로 실험과 LLM 25개 입력셋 정량 실측 평가 수행
+      \item 비개발 현장 인력이 디스패칭 룰을 자율 작성·운영할 수 있는 노코드 운영 체계 확보
+    \end{itemize}
+  }
+
+% ══════════════════════════════════════════════════════════
+%  기술 스택
+% ══════════════════════════════════════════════════════════
+\section{기술 스택}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\small}l X@{}}
+  언어         & Java, Python, JavaScript / TypeScript, SQL \\[3pt]
+  프레임워크   & Spring Boot, Next.js, Svelte \\[3pt]
+  데이터베이스 & PostgreSQL, MSSQL, MongoDB \\[3pt]
+  메시징/인프라 & Apache Kafka, Solace JMS, TIBCO Rendezvous, RabbitMQ, MQTT \\[3pt]
+  DevOps       & Docker, Docker Compose, WSL2, GitLab CI \\[3pt]
+  산업 프로토콜 & SECS/GEM, OPC UA, AMHS \\[3pt]
+  기타 도구    & IntelliJ IDEA, VS Code, Dbeaver \\
+\end{tabularx}
+
+\vspace{8pt}
+
+% ══════════════════════════════════════════════════════════
+%  자격증 / 어학 (있으면 채우세요)
+% ══════════════════════════════════════════════════════════
+\section{자격증}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\small}l X@{}}
+  자격증 & 정보처리기사 (2019) \\[3pt]
+\end{tabularx}
+
+\end{document}
